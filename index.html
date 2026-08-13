@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PROXY ANONYMOUS - Painel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, sans-serif;
+        }
+
+        body {
+            background: #121212;
+            color: #fff;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* ========== TELA DE LOGIN ========== */
+        #login-screen {
+            position: fixed;
+            inset: 0;
+            background: #0a0a0a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+
+        .login-box {
+            background: #1a1a1a;
+            border: 2px solid #ff0000;
+            border-radius: 16px;
+            padding: 35px 25px;
+            width: 360px;
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 900;
+            color: #ff0000;
+            margin-bottom: 25px;
+        }
+
+        .login-box label {
+            display: block;
+            text-align: left;
+            margin: 14px 0 6px;
+            font-size: 14px;
+            color: #ff9999;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 12px 14px;
+            background: #252525;
+            border: 1px solid #ff0000;
+            color: #fff;
+            border-radius: 8px;
+            outline: none;
+            font-size: 15px;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 13px;
+            margin-top: 25px;
+            background: #ff0000;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .login-btn:hover {
+            background: #cc0000;
+        }
+
+        .error-msg {
+            color: #ff4466;
+            margin-top: 12px;
+            display: none;
+        }
+
+        /* ========== LAYOUT PAINEL ========== */
+        #painel {
+            display: none;
+            height: 100vh;
+        }
+
+        .painel-header {
+            background: #ff0000;
+            padding: 15px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+
+        .container {
+            display: flex;
+            height: calc(100vh - 58px);
+        }
+
+        /* ABA LATERAL */
+        .sidebar {
+            width: 130px;
+            background: #1a1a1a;
+            border-right: 2px solid #ff0000;
+            display: flex;
+            flex-direction: column;
+            padding-top: 10px;
+        }
+
+        .sidebar-tab {
+            padding: 14px 10px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.25s;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-tab:hover,
+        .sidebar-tab.active {
+            background: #2f0f0f;
+            border-left-color: #ff0000;
+            color: #ffbbbb;
+        }
+
+        /* CONTEÚDO PRINCIPAL */
+        .content-area {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #121212;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* OPÇÕES — BORDA VERMELHA AO ATIVAR */
+        .option {
+            padding: 16px 18px;
+            margin: 8px 0;
+            background: #1e1e1e;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .option:hover {
+            background: #2a2a2a;
+        }
+
+        .option.active {
+            background: #2b0000;
+            border-color: #ff0000;
+            color: #ffcccc;
+        }
+
+        /* TELA DE CARREGAMENTO */
+        .loading-screen {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            display: none;
+        }
+
+        .loading-text {
+            font-size: 20px;
+            color: #ff0000;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            width: 300px;
+            height: 20px;
+            background: #222;
+            border: 2px solid #ff0000;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: #ff0000;
+            transition: width 0.3s linear;
+        }
+
+        .result-text {
+            margin-top: 25px;
+            font-size: 22px;
+            color: #00ff55;
+            font-weight: bold;
+            display: none;
+        }
+
+        .close-btn {
+            margin-top: 30px;
+            padding: 10px 25px;
+            background: #ff0000;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            cursor: pointer;
+            display: none;
+        }
+
+        /* MENSAGEM ABRINDO JOGO */
+        .game-status {
+            margin-top: 15px;
+            padding: 12px;
+            background: #1a2a1a;
+            border: 2px solid #00cc44;
+            border-radius: 8px;
+            color: #00cc44;
+            font-weight: bold;
+            text-align: center;
+            display: none;
+        }
+
+        /* ÁREA SHIZUKU */
+        .shizuku-card {
+            background: #1e1e1e;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #ff0000;
+            margin-top: 10px;
+        }
+
+        .shizuku-card h3 {
+            color: #ff9999;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .shizuku-card input {
+            width: 100%;
+            padding: 12px;
+            background: #252525;
+            border: 1px solid #ff0000;
+            color: #fff;
+            border-radius: 8px;
+            outline: none;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .connect-btn {
+            width: 100%;
+            padding: 12px;
+            background: #ff0000;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .connect-btn:hover {
+            background: #cc0000;
+        }
+
+        .connect-btn.conectado {
+            background: #009933;
+        }
+
+        .status-msg {
+            margin-top: 12px;
+            font-size: 14px;
+            color: #00cc44;
+            display: none;
+        }
+
+        /* BOTÃO IR PARA O JOGO */
+        .game-btn {
+            width: 100%;
+            padding: 15px;
+            margin-top: 25px;
+            background: #ff0000;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .game-btn:hover {
+            background: #cc0000;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========== TELA DE CARREGAMENTO ========== -->
+    <div class="loading-screen" id="loading-screen">
+        <div class="loading-text" id="loading-text">Processando...</div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="result-text" id="result-text"></div>
+        <button class="close-btn" id="close-btn">Fechar</button>
+    </div>
+
+    <!-- ========== TELA DE LOGIN ========== -->
+    <div id="login-screen">
+        <div class="login-box">
+            <div class="logo">PROXY ANONYMOUS</div>
+            <label>Usuário</label>
+            <input type="text" id="user-input" placeholder="Digite seu usuário">
+
+            <label>Chave de Acesso</label>
+            <input type="text" id="key-input" placeholder="Digite sua chave">
+
+            <button class="login-btn" id="login-btn">ENTRAR </button>
+            <div class="error-msg" id="error-msg">Usuário ou chave incorretos!</div>
+        </div>
+    </div>
+
+    <!-- ========== PAINEL ========== -->
+    <div id="painel">
+        <div class="painel-header">PROXY @ANONYMOUS</div>
+
+        <div class="container">
+            <!-- ABA LATERAL -->
+            <div class="sidebar">
+                <div class="sidebar-tab active" data-page="funcoes">Funções</div>
+                <div class="sidebar-tab" data-page="seguranca">Segurança</div>
+                <div class="sidebar-tab" data-page="config">Config</div>
+            </div>
+
+            <!-- CONTEÚDO PRINCIPAL -->
+            <div class="content-area">
+                <!-- ABA FUNÇÕES -->
+                <div class="tab-content active" id="funcoes">
+                    <div class="option">HS Pescoço + Antena</div>
+                    <div class="option">HS Alto + Antena</div>
+                    <div class="option">HS Peito + Antena</div>
+                    <div class="option">Tela Parada</div>
+                    <div class="option">Super Pulo</div>
+                    <div class="option">Back Jump Clássico</div>
+                    <div class="option">Troca de Arma Rápida</div>
+
+                    <button class="game-btn" id="game-btn">Ir para o Jogo</button>
+                    <div class="game-status" id="game-status">Abrindo jogo</div>
+                </div>
+
+                <!-- ABA SEGURANÇA → Bypass e Anti Analista -->
+                <div class="tab-content" id="seguranca">
+                    <div class="option" id="opt-bypass">Bypass</div>
+                    <div class="option" id="opt-anti">Anti Analista</div>
+                </div>
+
+                <!-- ABA CONFIG -->
+                <div class="tab-content" id="config">
+                    <div class="shizuku-card">
+                        <h3>Conexão Shizuku</h3>
+                        <input type="text" id="shizuku-code" placeholder="Digite o código ou endereço...">
+                        <button class="connect-btn" id="connect-btn">Conectar ao Shizuku</button>
+                        <div class="status-msg" id="shizuku-status">Conectado ao Shizuku com sucesso!</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ------------------- DADOS DE LOGIN -------------------
+        const USUARIO_CORRETO = "SAKURA";
+        const CHAVE_CORRETA = "PROXY-0824-KEY";
+
+        const loginScreen = document.getElementById('login-screen');
+        const painel = document.getElementById('painel');
+        const userInput = document.getElementById('user-input');
+        const keyInput = document.getElementById('key-input');
+        const loginBtn = document.getElementById('login-btn');
+        const errorMsg = document.getElementById('error-msg');
+
+        function fazerLogin() {
+            const user = userInput.value.trim();
+            const key = keyInput.value.trim();
+
+            if (user === USUARIO_CORRETO && key === CHAVE_CORRETA) {
+                loginScreen.style.display = 'none';
+                painel.style.display = 'block';
+            } else {
+                errorMsg.style.display = 'block';
+                setTimeout(() => errorMsg.style.display = 'none', 3000);
+            }
+        }
+
+        loginBtn.addEventListener('click', fazerLogin);
+        keyInput.addEventListener('keypress', e => {
+            if (e.key === 'Enter') fazerLogin();
+        });
+
+        // ------------------- NAVEGAÇÃO ABA LATERAL -------------------
+        document.querySelectorAll('.sidebar-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.sidebar-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.page).classList.add('active');
+            });
+        });
+
+        // ------------------- TELA DE CARREGAMENTO -------------------
+        const loadingScreen = document.getElementById('loading-screen');
+        const loadingText = document.getElementById('loading-text');
+        const progressFill = document.getElementById('progress-fill');
+        const resultText = document.getElementById('result-text');
+        const closeBtn = document.getElementById('close-btn');
+
+        function iniciarCarregamento(mensagemFinal) {
+            loadingScreen.style.display = 'flex';
+            progressFill.style.width = '0%';
+            resultText.style.display = 'none';
+            closeBtn.style.display = 'none';
+            loadingText.textContent = 'CARREGANDO...';
+
+            let progress = 0;
+            const intervalo = setInterval(() => {
+                progress += 5;
+                progressFill.style.width = progress + '%';
+
+                if (progress >= 100) {
+                    clearInterval(intervalo);
+                    loadingText.style.display = 'none';
+                    resultText.textContent = mensagemFinal;
+                    resultText.style.display = 'block';
+                    closeBtn.style.display = 'block';
+                }
+            }, 120);
+        }
+
+        closeBtn.addEventListener('click', () => {
+            loadingScreen.style.display = 'none';
+            progressFill.style.width = '0%';
+            loadingText.style.display = 'block';
+        });
+
+        // ------------------- BOTÕES SEGURANÇA -------------------
+        document.getElementById('opt-bypass').addEventListener('click', function() {
+            this.classList.toggle('active');
+            if (this.classList.contains('active')) {
+                iniciarCarregamento('ESCONDENDO O APP ✅');
+            }
+        });
+
+        document.getElementById('opt-anti').addEventListener('click', function() {
+            this.classList.toggle('active');
+            if (this.classList.contains('active')) {
+                iniciarCarregamento('VESTIGIOS APAGADOS ✅');
+            }
+        });
+
+        // ------------------- ATIVAR OPÇÕES NORMAIS -------------------
+        document.querySelectorAll('.option').forEach(opt => {
+            if (!opt.id.includes('bypass') && !opt.id.includes('anti')) {
+                opt.addEventListener('click', () => {
+                    opt.classList.toggle('active');
+                });
+            }
+        });
+
+        // ------------------- ABRIR JOGO -------------------
+        document.getElementById('game-btn').addEventListener('click', () => {
+            document.getElementById('game-status').style.display = 'block';
+        });
+
+        // ------------------- CONEXÃO SHIZUKU -------------------
+        const connectBtn = document.getElementById('connect-btn');
+        const statusMsg = document.getElementById('shizuku-status');
+        const codeInput = document.getElementById('shizuku-code');
+        let conectado = false;
+
+        connectBtn.addEventListener('click', () => {
+            if (!codeInput.value.trim()) {
+                alert('Digite o código do Shizuku!');
+                return;
+            }
+
+            conectado = !conectado;
+            if (conectado) {
+                connectBtn.textContent = "Conectado";
+                connectBtn.classList.add('conectado');
+                statusMsg.style.display = 'block';
+                statusMsg.textContent = "Conectado: " + codeInput.value;
+            } else {
+                connectBtn.textContent = "Conectar ao Shizuku";
+                connectBtn.classList.remove('conectado');
+                statusMsg.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
